@@ -458,3 +458,9 @@ installed config, so what you smoke-test is what you deploy.
 Caddy and the `nutrition-api` service are independent — restart or update the
 backend without touching Caddy, and the landing page and status dashboard never
 go down with it.
+
+## DigitalOcean interview demo
+
+The [$5 App Platform runbook](app-platform/README.md) describes the separate
+public demo profile, pinned datasets, local validation, and domain setup.
+The existing LXC deployment and development proxy are independent.

@@ -1,0 +1,50 @@
+name: App Platform $5 profile
+
+on:
+  pull_request:
+    paths:
+      - '.do/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'requirements.txt'
+      - 'app/**'
+      - 'scripts/**'
+      - 'deploy/app-platform/datasets.json'
+      - 'deploy/app-platform/smoke.py'
+      - 'deploy/site/**'
+      - '.github/workflows/app-platform.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: app-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the full pinned-data image
+        run: |
+          docker build --build-arg INCLUDE_DATASETS=1 --build-arg GIT_HASH=${{ github.sha }} -t nutrition-api:cloud .
+          IMAGE_BYTES=$(docker image inspect nutrition-api:cloud --format '{{.Size}}')
+          test "$IMAGE_BYTES" -lt 3758096384
+          echo "Image bytes: $IMAGE_BYTES (limit: 3.5 GiB)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Exercise the demo at 512 MiB with no upstream network
+        run: |
+          docker run -d --name nutrition-platform-smoke --network=none --memory=512m --memory-swap=512m --cpus=1 -e UPSTREAM_WORKERS=1 -e GPC_AUTO_UPDATE=0 -e REQUIRE_LOCAL_DATASETS=1 -e SERVE_DEPLOY_SITE=1 -e RESPONSE_STORE_ENABLED=0 nutrition-api:cloud uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 1
+          docker cp deploy/app-platform/smoke.py nutrition-platform-smoke:/tmp/smoke.py
+          docker exec nutrition-platform-smoke python /tmp/smoke.py
+          docker restart nutrition-platform-smoke
+          docker exec nutrition-platform-smoke python /tmp/smoke.py
+          test "$(docker inspect nutrition-platform-smoke --format '{{.State.OOMKilled}}')" = false
+          test "$(docker inspect nutrition-platform-smoke --format '{{.State.Running}}')" = true
+      - name: Show logs and clean up
+        if: always()
+        run: |
+          docker logs nutrition-platform-smoke || true
+          docker rm -f nutrition-platform-smoke || true

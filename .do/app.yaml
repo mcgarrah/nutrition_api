@@ -1,9 +1,9 @@
-# DigitalOcean App Platform spec for the Nutrition API.
-# Deploys the Dockerfile on push to main. Set FDC_API_KEY as an
-# encrypted secret in the App Platform console (never commit it).
+# One $5 service. No database, worker, Spaces bucket, or development proxy.
 name: nutrition-api
 region: nyc
-
+domains:
+  - domain: nutrition-api.mcgarrah.org
+    type: PRIMARY
 services:
   - name: api
     dockerfile_path: Dockerfile
@@ -11,15 +11,37 @@ services:
     github:
       repo: mcgarrah/nutrition_api
       branch: main
-      deploy_on_push: true
+      deploy_on_push: false
     http_port: 8080
     instance_count: 1
-    instance_size_slug: basic-xxs
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    run_command: uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 1
+    routes:
+      - path: /
     health_check:
-      http_path: /api/v1/health
-      initial_delay_seconds: 30
-      period_seconds: 60
+      http_path: /readyz
+      initial_delay_seconds: 10
+      period_seconds: 30
     envs:
+      - key: INCLUDE_DATASETS
+        scope: BUILD_TIME
+        value: "1"
+      - key: UPSTREAM_WORKERS
+        scope: RUN_TIME
+        value: "1"
+      - key: GPC_AUTO_UPDATE
+        scope: RUN_TIME
+        value: "0"
+      - key: REQUIRE_LOCAL_DATASETS
+        scope: RUN_TIME
+        value: "1"
+      - key: SERVE_DEPLOY_SITE
+        scope: RUN_TIME
+        value: "1"
+      # Keep query history in the LXC; cloud caches are disposable and bounded.
+      - key: RESPONSE_STORE_ENABLED
+        scope: RUN_TIME
+        value: "0"
       - key: FDC_API_KEY
         scope: RUN_TIME
         type: SECRET

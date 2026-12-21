@@ -9,3 +9,15 @@ __pycache__
 data/gpc.sqlite3
 data/gpc_november_2024.xml
 *.md
+
+# Runtime databases, downloaded archives and query history never enter a build.
+data/*
+!data/imports/
+data/imports/*
+!data/imports/en-v20251127.xml
+node_modules
+.env.*
+!.env.example
+
+**/__pycache__/
+**/*.pyc
