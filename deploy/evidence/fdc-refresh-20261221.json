@@ -1,0 +1,50 @@
+{
+  "verifiedUtc": "2026-12-21T18:46:27.768704+00:00",
+  "host": "ct:602 on poe",
+  "dataset": "FoodData_Central_branded_food_csv_2026-10-29",
+  "importedAt": "2026-12-21T18:40:29+00:00",
+  "barcodes": 443283,
+  "sqliteQuickCheck": "ok",
+  "archiveXzIntegrity": "ok",
+  "archiveBytes": 40329872,
+  "archiveSha256": "bcbfb6d0d14a636c74f2c1a99d52ff9eb1ae0bf701fb93241b6afc5401458bec",
+  "apiChecks": 4,
+  "apiDatasetMatches": true,
+  "refresh": {
+    "Result": "success",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "UnitFileState": "static"
+  },
+  "fdcTimer": {
+    "Result": "success",
+    "ActiveState": "active",
+    "SubState": "waiting",
+    "UnitFileState": "enabled"
+  },
+  "offTimer": {
+    "Result": "success",
+    "ActiveState": "active",
+    "SubState": "waiting",
+    "UnitFileState": "enabled"
+  },
+  "legacyTimer": {
+    "Result": "success",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "UnitFileState": "disabled"
+  },
+  "rollbackRetained": true,
+  "githubRelease": {
+    "url": "https://github.com/mcgarrah/nutrition_api/releases/tag/fdc-2026-10-29",
+    "asset": "fdc.sqlite3.xz",
+    "sizeMatches": true,
+    "sha256Matches": true
+  },
+  "httpsVerification": {
+    "url": "https://192.168.86.43/api/v1/health",
+    "tlsVerified": true,
+    "datasetMatches": true,
+    "barcodes": 443283
+  }
+}

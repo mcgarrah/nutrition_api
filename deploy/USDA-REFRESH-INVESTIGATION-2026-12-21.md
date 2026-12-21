@@ -1,7 +1,10 @@
 # USDA refresh investigation — 2026-12-21
 
-The weekly refresh is enabled on the actual API host, `ct:602`
-(`nutrition-api-dev`), currently on Proxmox node `poe`. The stale USDA copy is
+**Resolved:** the live API serves the October 29 dataset, and independent weekly
+refreshes are enabled. The original investigation and repair evidence follow.
+
+The weekly refresh was enabled on the actual API host, `ct:602`
+(`nutrition-api-dev`), currently on Proxmox node `poe`. The stale USDA copy was
 caused by the combined refresh job timing out during Open Food Facts, before
 it reaches USDA. Release discovery itself works.
 
@@ -89,3 +92,54 @@ publication verification will be recorded after the USDA run finishes.
 
 The full offline backend suite also passed: 943 tests, with four existing
 deprecation warnings. Lint passed for every changed Python file.
+
+## Completed and verified
+
+The USDA-only run finished successfully at **18:45:14 UTC** on December 21.
+It downloaded the 452 MB source archive, built the database, compressed it,
+published the release asset and successfully restarted the API using the
+existing exact-command sudo rule. The independent service finished inactive
+with `Result=success`; both new timers remain enabled and waiting.
+
+The running API now serves **FoodData_Central_branded_food_csv_2026-10-29**,
+imported `2026-12-21T18:40:29+00:00`, with **443,283 barcodes** (1,188 more than
+the April copy). Four local health checks and the user-facing HTTPS endpoint
+reported the new dataset. HTTPS verification used the host's public CA obtained
+over trusted SSH; certificate checks were not bypassed.
+
+SQLite `quick_check` passed, the actual food-row count matched the metadata,
+and the complete xz stream passed decompression/CRC validation. The published
+[fdc-2026-10-29 release](https://github.com/mcgarrah/nutrition_api/releases/tag/fdc-2026-10-29)
+contains a 40,329,872-byte archive. GitHub's asset SHA-256 digest matches the
+local archive. The [verification receipt](evidence/fdc-refresh-20261221.json)
+records the digest, timer states and checks. The April database and archive
+remain available under the rollback directory documented above.
+
+Repair source commit `6983aab` was pushed to GitHub and its full CI passed,
+including dependency audits, backend and JavaScript tests, vendored-artifact
+verification and Docker build. The API host's Python environment was not
+upgraded, and no OFF bulk refresh was started manually.
+
+The retired combined service's failed state was cleared only after the new
+USDA job succeeded; its journal and configuration backup remain intact.
+
+## Dependency pull requests merged and tested
+
+At the owner's request, all eleven pending dependency updates (#63–71, #75
+and #76) were integrated with their original commit ancestry and merged
+through [PR #77](https://github.com/mcgarrah/nutrition_api/pull/77). GitHub
+verified all eleven original PRs as `MERGED` on December 21 at 18:50:33 UTC.
+The [merge receipt](evidence/dependency-merges-20261221.json) records each PR.
+
+The integration synchronizes the shipped ZXing 0.23.0 browser bundle with its
+audited npm artifact, includes the Apache-2.0 license, advances the offline
+shell cache and tests a real EAN-13 decode. CI uses Node 24 and Python 3.14
+to match the updated package engine and Docker image. The import-lock test now
+uses picklable workers and events under spawn and forkserver; the Node test
+command passes explicit test files. Both retain the original tests' intent.
+
+[Combined CI](https://github.com/mcgarrah/nutrition_api/actions/runs/50873287210)
+passed before merging: 944 backend tests, 19 JavaScript tests, Python/npm
+vulnerability audits, lint, exact vendored-bundle verification and Docker
+build. The live API host's Python environment and its currently served scanner
+assets were not upgraded as part of this source-repository merge.

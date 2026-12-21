@@ -1,0 +1,110 @@
+[
+  {
+    "mergeCommit": {
+      "oid": "9d53c39c474073e54bf5b279eb03983f4e5e8b91"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 63,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/63"
+  },
+  {
+    "mergeCommit": {
+      "oid": "5db3e176ce814d4ade934cc41f6c155392e43dde"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 64,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/64"
+  },
+  {
+    "mergeCommit": {
+      "oid": "186e6e901d72ba808ace04fb8de40f5e00fa947b"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 65,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/65"
+  },
+  {
+    "mergeCommit": {
+      "oid": "9f7d85421b81f22adaaaf2d0ca652b584ec6bf62"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 66,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/66"
+  },
+  {
+    "mergeCommit": {
+      "oid": "f53ba9355d3f941da1964cb7861c33b262af792d"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 67,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/67"
+  },
+  {
+    "mergeCommit": {
+      "oid": "11c2faf4c561487e573dfae0147f4a7f88922e83"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 68,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/68"
+  },
+  {
+    "mergeCommit": {
+      "oid": "07a8de87af74a3075f6161de701c2444418d9b4a"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 69,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/69"
+  },
+  {
+    "mergeCommit": {
+      "oid": "c31bfd709e51728395bd9e0c835709713d2c78a9"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 70,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/70"
+  },
+  {
+    "mergeCommit": {
+      "oid": "0e52fb1e766d9e923a4e5fa4d0dbc91830a6daab"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 71,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/71"
+  },
+  {
+    "mergeCommit": {
+      "oid": "6da1afd238c5c64941ba909c719f5ce8df4050c9"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 75,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/75"
+  },
+  {
+    "mergeCommit": {
+      "oid": "ea82890ba061ae0da237c901fa8271bfbf0da7e5"
+    },
+    "mergedAt": "2026-12-21T18:50:33Z",
+    "number": 76,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/76"
+  },
+  {
+    "mergeCommit": {
+      "oid": "6dc5141b38453cc73139b1954bc288a72c38b7ae"
+    },
+    "mergedAt": "2026-12-21T18:50:31Z",
+    "number": 77,
+    "state": "MERGED",
+    "url": "https://github.com/mcgarrah/nutrition_api/pull/77"
+  }
+]
