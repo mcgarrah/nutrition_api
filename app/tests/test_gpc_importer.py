@@ -13,6 +13,7 @@ Copyright (c) 2026 Michael McGarrah
 Licensed under MIT License
 """
 import datetime
+import multiprocessing
 import sqlite3
 import sys
 from pathlib import Path
@@ -576,31 +577,56 @@ def test_import_leaves_no_temporary_files_behind(food_xml, db_path):
     assert leftovers == []
 
 
-def test_import_lock_serializes_two_processes(tmp_path):
-    """The lock must actually exclude — not merely exist."""
-    import multiprocessing
-    import time
+def _hold_import_lock(db, order, tag, attempting, entered, release):
+    """Module-level worker is picklable with spawn and Python 3.14 forkserver."""
+    attempting.set()
+    with importer.import_lock(db):
+        order.append(f"{tag}-enter")
+        entered.set()
+        if not release.wait(timeout=15):
+            raise RuntimeError("Parent did not release the test lock")
+        order.append(f"{tag}-exit")
 
+
+@pytest.mark.parametrize("start_method", [
+    name for name in ("spawn", "forkserver")
+    if name in multiprocessing.get_all_start_methods()
+])
+def test_import_lock_serializes_two_processes(tmp_path, start_method):
+    """The lock must exclude independent processes under pickling start modes."""
+    context = multiprocessing.get_context(start_method)
     db = tmp_path / "gpc.sqlite3"
-    order = multiprocessing.Manager().list()
-
-    def hold_lock(tag, hold_s):
-        with importer.import_lock(db):
-            order.append(f"{tag}-enter")
-            time.sleep(hold_s)
-            order.append(f"{tag}-exit")
-
-    first = multiprocessing.Process(target=hold_lock, args=("a", 0.4))
-    first.start()
-    time.sleep(0.1)                       # let it take the lock
-    second = multiprocessing.Process(target=hold_lock, args=("b", 0.0))
-    second.start()
-
-    first.join(timeout=10)
-    second.join(timeout=10)
-
-    # b must not have entered while a was inside
-    assert list(order) == ["a-enter", "a-exit", "b-enter", "b-exit"]
+    with context.Manager() as manager:
+        order = manager.list()
+        first_attempt, second_attempt = context.Event(), context.Event()
+        first_entered, second_entered = context.Event(), context.Event()
+        release_first, release_second = context.Event(), context.Event()
+        release_second.set()
+        first = context.Process(target=_hold_import_lock, args=(
+            db, order, "a", first_attempt, first_entered, release_first,
+        ))
+        second = context.Process(target=_hold_import_lock, args=(
+            db, order, "b", second_attempt, second_entered, release_second,
+        ))
+        started = []
+        try:
+            first.start()
+            started.append(first)
+            assert first_entered.wait(timeout=10)
+            second.start()
+            started.append(second)
+            assert second_attempt.wait(timeout=10)
+            assert not second_entered.wait(timeout=0.2)
+            release_first.set()
+            for process in started:
+                process.join(timeout=10)
+                assert process.exitcode == 0
+            assert list(order) == ["a-enter", "a-exit", "b-enter", "b-exit"]
+        finally:
+            for process in started:
+                if process.is_alive():
+                    process.terminate()
+                    process.join(timeout=5)
 
 
 def test_import_lock_is_reentrant_across_sequential_calls(tmp_path):
