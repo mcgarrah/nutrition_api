@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "name": "fdc",
+      "url": "https://github.com/mcgarrah/nutrition_api/releases/download/fdc-2026-10-29/fdc.sqlite3.xz",
+      "sha256": "bcbfb6d0d14a636c74f2c1a99d52ff9eb1ae0bf701fb93241b6afc5401458bec",
+      "archive_bytes": 40329872,
+      "max_database_bytes": 500000000,
+      "metadata_table": "fdc_metadata",
+      "dataset_date": "2026-10-29"
+    },
+    {
+      "name": "off",
+      "url": "https://github.com/mcgarrah/nutrition_api/releases/download/off-2026-10-18/off.sqlite3.xz",
+      "sha256": "4a35c75c43a7172578726c98a5b4819e671ff4f6a3c55d3011fe72e2522decc0",
+      "archive_bytes": 206492648,
+      "max_database_bytes": 2500000000,
+      "metadata_table": "off_metadata",
+      "dataset_date": "2026-10-18"
+    }
+  ]
+}

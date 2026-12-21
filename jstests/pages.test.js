@@ -150,10 +150,10 @@ const FAKE_HEALTH = {
   response_store: { enabled: true, ttl_days: 30, records: { "off/product": 22 } },
 };
 
-function fakeFetch(health) {
+function fakeFetch(health, component = null) {
   return (url) => Promise.resolve(
     url === "/caddy-health"
-      ? { ok: true }
+      ? { ok: true, text: async () => component ? JSON.stringify({component}) : "caddy: ok" }
       : { ok: true, json: () => Promise.resolve(health) });
 }
 
@@ -175,7 +175,7 @@ test("status: a healthy payload renders every group and a DEMO_KEY warning", asy
 test("status: a backend outage still renders (proxy up, backend down)", async () => {
   // caddy-health ok, but /api/v1/health rejects.
   const fetchImpl = (url) => url === "/caddy-health"
-    ? Promise.resolve({ ok: true })
+    ? Promise.resolve({ ok: true, text: async () => "caddy: ok" })
     : Promise.reject(new Error("connection refused"));
   const { ctx, els } = evalStatus(fetchImpl);
   await ctx.load();
@@ -183,4 +183,13 @@ test("status: a backend outage still renders (proxy up, backend down)", async ()
   assert.match(els.body.innerHTML, /Caddy proxy/);          // proxy tile shown
   assert.match(els.body.innerHTML, /API backend/);          // backend tile shown
   assert.match(els.overall.textContent, /Outage|down/i);    // overall reflects it
+});
+
+
+test("status: App Platform service is identified without claiming Caddy", async () => {
+  const { ctx, els } = evalStatus(fakeFetch(FAKE_HEALTH, "App Platform service"));
+  await ctx.load();
+  assert.match(els.body.innerHTML, /App Platform service/);
+  assert.match(els.body.innerHTML, /service reachability/);
+  assert.doesNotMatch(els.body.innerHTML, /Caddy proxy/);
 });

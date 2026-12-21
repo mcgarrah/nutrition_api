@@ -178,12 +178,17 @@ async function load() {
   // /caddy-health itself; the backend answers /api/v1/health. Either can fail —
   // or hang — without hiding the other or freezing the page.
   const [caddy, health] = await Promise.all([
-    fetchT("/caddy-health", 6000).then(r => r.ok).catch(() => false),
+    fetchT("/caddy-health", 6000).then(async r => {
+      if (!r.ok) return null;
+      const text = await r.text();
+      try { return JSON.parse(text); } catch (_) { return { component: "Caddy proxy" }; }
+    }).catch(() => null),
     fetchT("/api/v1/health", 8000).then(r => r.json()).catch(() => null),
   ]);
 
-  const proxy = tile("Caddy proxy", caddy ? "ok" : "error",
-    [["role", "TLS + routing"], ["endpoint", "/caddy-health"]]);
+  const proxy = tile(caddy?.component || "Caddy proxy", caddy ? "ok" : "error",
+    [["role", caddy?.component === "App Platform service" ? "service reachability" : "TLS + routing"],
+     ["endpoint", "/caddy-health"]]);
 
   let backend, cached = [], external = [], usdaState = null;
   if (!health) {

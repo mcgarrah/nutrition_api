@@ -10,11 +10,13 @@ Repository: https://github.com/mcgarrah/nutrition_api
 """
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from .core import attribution
 from .core import fdc_local
 from .core import off_local
@@ -33,6 +35,9 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Packaged cloud installs must never download or import missing data at boot.
+    if os.environ.get("REQUIRE_LOCAL_DATASETS") == "1" and not _datasets_ready():
+        raise RuntimeError("Required local datasets are missing or empty")
     # Build or update GPC database on startup
     from .database import DB_PATH
     scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
@@ -46,7 +51,7 @@ async def lifespan(app: FastAPI):
             [sys.executable, import_script],
             check=True,
         )
-    else:
+    elif os.environ.get("GPC_AUTO_UPDATE", "1") != "0":
         # Database exists — check if GS1 has a newer version.
         # Non-fatal: if the check fails, we continue with existing data.
         try:
@@ -70,6 +75,8 @@ async def lifespan(app: FastAPI):
     # fatal: barcode lookups fall back to the live FDC API.
     fdc_local.ensure_database()
     off_local.ensure_database()
+    if os.environ.get("REQUIRE_LOCAL_DATASETS") == "1" and not _datasets_ready():
+        raise RuntimeError("Required local datasets are missing or empty")
 
     yield
     await close_db()
@@ -114,7 +121,7 @@ app.add_middleware(
 # 429 there reads as "unhealthy" — the rate limiter would get the container
 # restarted. The docs are static and cost no upstream calls.
 _RATE_LIMIT_EXEMPT = ("/api/v1/health", "/api/v1/version", "/api/v1/attribution",
-                      "/docs", "/redoc", "/openapi.json")
+                      "/docs", "/redoc", "/openapi.json", "/healthz", "/readyz")
 
 
 def _client_key(request: Request) -> str:
@@ -140,7 +147,8 @@ async def rate_limit(request: Request, call_next):
     it, one enthusiastic client walking distinct barcodes gets the whole
     deployment blocked for everybody.
     """
-    if request.url.path.startswith(_RATE_LIMIT_EXEMPT) or request.url.path == "/":
+    if (request.url.path.startswith(_RATE_LIMIT_EXEMPT)
+            or not request.url.path.startswith("/api/")):
         return await call_next(request)
 
     key = _client_key(request)
@@ -169,13 +177,15 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 # documented local-dev workflow (`uvicorn app.main:app --port 8080`, no Caddy
 # in front, see CLAUDE.md) still gets a working nav instead of a 404 that
 # quietly breaks every page's renderNav() call.
-NAV_JS_PATH = Path(__file__).resolve().parent.parent / "deploy" / "site" / "nav.js"
+SITE_DIR = Path(__file__).resolve().parent.parent / "deploy" / "site"
+NAV_JS_PATH = SITE_DIR / "nav.js"
+SERVE_DEPLOY_SITE = os.environ.get("SERVE_DEPLOY_SITE") == "1"
 
 
 @app.get("/", include_in_schema=False)
 async def index():
     """Serve the landing page: a choice between the two lookup types."""
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse((SITE_DIR if SERVE_DEPLOY_SITE else STATIC_DIR) / "index.html")
 
 
 @app.get("/nav.js", include_in_schema=False)
@@ -306,8 +316,41 @@ async def attribution_endpoint():
 
 @app.get("/api/v1/version", tags=["Operations"], summary="API version")
 async def version():
-    import os
     return {
         "version": "0.1.0",
         "git_hash": os.environ.get("GIT_HASH", "dev"),
     }
+
+
+def _datasets_ready() -> bool:
+    from .database import DB_PATH
+    paths = (DB_PATH, fdc_local.DB_PATH, off_local.DB_PATH)
+    return all(path.is_file() and path.stat().st_size > 0 for path in paths)
+
+
+@app.get("/healthz", include_in_schema=False)
+async def liveness():
+    """Process liveness without upstream calls or database scans."""
+    return {"status": "ok"}
+
+
+@app.get("/readyz", include_in_schema=False)
+async def readiness():
+    """Require packaged datasets in the cloud; tolerate live-only local installs."""
+    ready = os.environ.get("REQUIRE_LOCAL_DATASETS") != "1" or _datasets_ready()
+    return JSONResponse({"status": "ready" if ready else "not_ready"},
+                        status_code=200 if ready else 503)
+
+
+if SERVE_DEPLOY_SITE:
+    @app.get("/status", include_in_schema=False)
+    async def status_page():
+        return FileResponse(SITE_DIR / "status.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/caddy-health", include_in_schema=False)
+    async def cloud_edge_status():
+        # The legacy dashboard probes this path. Do not claim Caddy is present.
+        return {"component": "App Platform service", "status": "ok"}
+
+    # Register last so static content cannot shadow API or tool routes.
+    app.mount("/app", StaticFiles(directory=SITE_DIR / "app", html=True), name="pwa")
