@@ -26,6 +26,9 @@ services:
       - key: INCLUDE_DATASETS
         scope: BUILD_TIME
         value: "1"
+      - key: UPSTREAM_WORKERS
+        scope: RUN_TIME
+        value: "1"
       - key: GPC_AUTO_UPDATE
         scope: RUN_TIME
         value: "0"

@@ -55,7 +55,7 @@ Keep OFF attribution and ODbL distribution links available in the demo.
 2. Run the same profile with the plan's memory and CPU limits:
 
    ```bash
-   docker run -d --name nutrition-platform-smoke --memory=512m --memory-swap=512m --cpus=1 -p 127.0.0.1:18080:8080 -e GPC_AUTO_UPDATE=0 -e REQUIRE_LOCAL_DATASETS=1 -e SERVE_DEPLOY_SITE=1 -e RESPONSE_STORE_ENABLED=0 nutrition-api:app-platform uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 1
+   docker run -d --name nutrition-platform-smoke --memory=512m --memory-swap=512m --cpus=1 -p 127.0.0.1:18080:8080 -e UPSTREAM_WORKERS=1 -e GPC_AUTO_UPDATE=0 -e REQUIRE_LOCAL_DATASETS=1 -e SERVE_DEPLOY_SITE=1 -e RESPONSE_STORE_ENABLED=0 nutrition-api:app-platform uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 1
    ```
 
 3. Check `/readyz`, `/`, `/lookup`, `/data`, `/search`, `/status`, `/docs`, and

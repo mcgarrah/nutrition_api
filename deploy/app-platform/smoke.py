@@ -41,7 +41,7 @@ for path in ("/", "/lookup", "/data", "/search", "/status", "/docs", "/nav.js",
 for name, table in (("fdc", "foods"), ("off", "products")):
     path = Path(os.environ.get(f"{name.upper()}_DB_PATH", f"data/{name}.sqlite3"))
     with sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True) as db:
-        barcodes = [row[0] for row in db.execute(f"SELECT gtin14 FROM {table} LIMIT 3")]
+        barcodes = [row[0] for row in db.execute(f"SELECT gtin14 FROM {table} WHERE gtin14 >= '00010000000000' LIMIT 3")]
     for barcode in barcodes:
         route = f"/api/v1/lookup/{barcode}?sources={name}"
         data, ms = get(route)
