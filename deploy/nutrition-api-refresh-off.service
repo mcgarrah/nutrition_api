@@ -1,0 +1,21 @@
+[Unit]
+Description=Refresh Nutrition API OFF mirror independently
+
+[Service]
+Type=oneshot
+User=mcgarrah
+Group=mcgarrah
+WorkingDirectory=/opt/nutrition_api
+ExecStart=/usr/bin/flock -n /opt/nutrition_api/data/mirror-refresh.lock /opt/nutrition_api/.venv/bin/python3 scripts/refresh_mirrors.py --off-only
+TimeoutStartSec=6h
+# The script uses the existing narrowly scoped sudo rule to restart the API.
+# NoNewPrivileges=yes would prohibit that restart; the API unit stays hardened.
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/nutrition_api/data
+IOSchedulingClass=idle
+CPUWeight=25
+StandardOutput=journal
+StandardError=journal

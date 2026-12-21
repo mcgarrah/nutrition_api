@@ -35,6 +35,14 @@ def _write_db(path: Path, table: str, metadata: dict) -> None:
     conn.close()
 
 
+@pytest.fixture(autouse=True)
+def fake_asset_upload(monkeypatch):
+    # Keep orchestration tests offline; the transfer helper has separate tests.
+    monkeypatch.setattr(rm, "upload_release_asset", lambda tag, archive: subprocess.run(
+        ["throttled-upload", tag, str(archive)], check=True,
+    ))
+
+
 @pytest.fixture
 def mirror(tmp_path):
     db_path = tmp_path / "off.sqlite3"
@@ -176,7 +184,7 @@ def test_refresh_one_uploads_instead_of_creating_when_the_tag_already_exists(
     rm.refresh_one(mirror, dry_run=False)
 
     gh_calls = [c for c in fake.calls if c[0] == "gh"]
-    assert any(c[:3] == ["gh", "release", "upload"] for c in gh_calls)
+    assert any(c[0] == "throttled-upload" for c in fake.calls)
     assert not any(c[:3] == ["gh", "release", "create"] for c in gh_calls)
 
 

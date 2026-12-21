@@ -50,6 +50,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from mirror_transfer import copy_stream  # noqa: E402
+
 from app.core.nutrients import NUTRIENTS, from_off  # noqa: E402
 from app.core.usda_fdc import normalize_gtin  # noqa: E402
 
@@ -387,8 +389,7 @@ def download_release(dataset: str, dest: Path) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=60) as response:
             with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
-                while chunk := response.read(1 << 20):
-                    tmp.write(chunk)
+                copy_stream(response, tmp)
                 partial = Path(tmp.name)
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -421,8 +422,7 @@ def download(work_dir: Path) -> Path:
     logger.info("Downloading %s -> %s", CSV_URL, dest.name)
     with tempfile.NamedTemporaryFile(dir=work_dir, delete=False) as tmp:
         with urllib.request.urlopen(CSV_URL, timeout=120) as response:
-            while chunk := response.read(1 << 20):
-                tmp.write(chunk)
+            copy_stream(response, tmp)
         partial = Path(tmp.name)
     _install_download(partial, dest, modified)
 

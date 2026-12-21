@@ -56,11 +56,12 @@ Licensed under MIT License
 """
 import argparse
 import logging
-import shutil
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+
+from mirror_transfer import copy_file, upload_release_asset
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -122,14 +123,14 @@ def _backup(path: Path) -> Path | None:
     if not path.exists():
         return None
     backup = path.with_name(path.name + ".previous")
-    shutil.copy2(path, backup)
+    copy_file(path, backup)
     return backup
 
 
 def _restore(backup: Path | None, dest: Path) -> None:
     if backup is None:
         return
-    shutil.copy2(backup, dest)
+    copy_file(backup, dest)
 
 
 def _discard(backup: Path | None) -> None:
@@ -156,19 +157,14 @@ def publish_release(mirror: Mirror, dataset: str, dry_run: bool) -> None:
     body = mirror.release_body(meta)
     title = f"{mirror.release_title_prefix} {tag.split('-', 1)[1]}"
 
-    if _release_exists(tag):
-        logger.info("Release %s already exists; uploading the new archive.", tag)
-        subprocess.run(
-            ["gh", "release", "upload", tag, str(mirror.archive_path), "--clobber"],
-            cwd=REPO_ROOT, check=True,
-        )
-    else:
+    if not _release_exists(tag):
         logger.info("Publishing new release %s.", tag)
         subprocess.run(
-            ["gh", "release", "create", tag, str(mirror.archive_path),
-             "--title", title, "--notes", body],
+            ["gh", "release", "create", tag, "--title", title, "--notes", body],
             cwd=REPO_ROOT, check=True,
         )
+    logger.info("Uploading %s with a 1 MiB/s transfer cap.", mirror.archive_path.name)
+    upload_release_asset(tag, mirror.archive_path)
 
 
 def refresh_one(mirror: Mirror, dry_run: bool) -> bool:

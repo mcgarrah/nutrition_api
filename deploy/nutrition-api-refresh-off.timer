@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Nutrition API OFF freshness check
+
+[Timer]
+OnCalendar=Tue *-*-* 02:00:00 UTC
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -109,64 +109,57 @@ cd /opt/nutrition_api && .venv/bin/python3 scripts/prune_response_store.py --dry
 
 ### Scheduled mirror refresh (PLAN.md item 3)
 
-Before this, refreshing `data/off.sqlite3`/`data/fdc.sqlite3` meant
-remembering to run `build_off_db.py`/`build_fdc_db.py --auto-update`, then
-`gh release create`/`upload` the new archive by hand, then restart the
-service — nothing scheduled it, and the publish step was easy to forget
-entirely (confirmed missing at least once: a same-day rebuild sat
-unpublished until `nutrition-api-refresh.timer`'s own self-heal caught it).
-`nutrition-api-refresh.timer` runs `scripts/refresh_mirrors.py` weekly: for
-each mirror, it rebuilds via `--auto-update`, verifies the new row count
-hasn't shrunk more than 10% (restoring the previous database if it has —
-upstream export glitches happen), publishes the archive as a GitHub
-release, and self-heals a currently-installed dataset that was never
-published (a previous by-hand rebuild, or a run that crashed mid-way).
-`nutrition-api.service` is restarted once at the end if anything actually
-changed.
+FDC and Open Food Facts use independent weekly jobs. FDC checks run on Mondays
+at 02:00 UTC; OFF checks run on Tuesdays at 02:00 UTC. Both add up to one hour
+of randomized delay and catch up after a missed run. A shared nonblocking lock
+prevents these two jobs from transferring or rebuilding simultaneously.
 
-**One-time setup this needs beyond `install`/`enable`:**
+The former combined job ran OFF first and repeatedly exceeded its 30-minute
+limit before reaching USDA. Replace its timer with the two source-specific
+ones. FDC has a two-hour allowance and OFF has six hours, including backups,
+building, compression, release publishing and restart. Downloads, archive
+uploads and backup copies are limited to 1 MiB/s to protect the shared cluster
+network and storage. The importer still skips unchanged datasets.
 
-- `gh` authenticated as the user the timer runs as (`gh auth status` to
-  check) — needed to publish/check release assets.
-- Passwordless sudo for exactly the one restart command, so the timer can
-  pick up a rebuild without a human present:
+The refresh script checks rebuilt row counts against the previous database,
+publishes the archive to a GitHub release, and restarts the API after a rebuild.
+The API service's hardening stays unchanged. The refresh units allow the
+existing narrow sudo permission for that restart; `NoNewPrivileges=yes` would
+block it.
 
-  ```bash
-  echo 'mcgarrah ALL=(root) NOPASSWD: /usr/bin/systemctl restart nutrition-api.service' \
-    | sudo tee /etc/sudoers.d/nutrition-api-refresh
-  sudo visudo -c   # verify the syntax before it's trusted
-  ```
+Before installing, authenticate `gh` as `mcgarrah` and verify passwordless sudo
+for exactly `/usr/bin/systemctl restart nutrition-api.service`. See the
+existing rule in `/etc/sudoers.d/nutrition-api-refresh`. Do not grant general
+passwordless sudo.
 
 ```bash
-sudo install -m 644 deploy/nutrition-api-refresh.service /etc/systemd/system/
-sudo install -m 644 deploy/nutrition-api-refresh.timer /etc/systemd/system/
-sudo systemd-analyze verify /etc/systemd/system/nutrition-api-refresh.service
+sudo install -m 644 deploy/nutrition-api-refresh-fdc.service deploy/nutrition-api-refresh-fdc.timer /etc/systemd/system/
+sudo install -m 644 deploy/nutrition-api-refresh-off.service deploy/nutrition-api-refresh-off.timer /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/nutrition-api-refresh-fdc.service /etc/systemd/system/nutrition-api-refresh-off.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now nutrition-api-refresh.timer
+sudo systemctl disable --now nutrition-api-refresh.timer
+sudo systemctl enable --now nutrition-api-refresh-fdc.timer nutrition-api-refresh-off.timer
+sudo systemctl list-timers 'nutrition-api-refresh-*.timer'
 ```
+
+Run USDA independently and watch its progress:
 
 ```bash
-sudo systemctl list-timers nutrition-api-refresh.timer   # next scheduled run
-sudo systemctl start nutrition-api-refresh.service         # run it right now
-sudo journalctl -u nutrition-api-refresh -f                 # follow its logs
+sudo systemctl start --no-block nutrition-api-refresh-fdc.service
+sudo journalctl -u nutrition-api-refresh-fdc.service -f
 ```
 
-Preview what a run would do — including whether either mirror's currently-
-installed dataset is missing a published release — without publishing or
-restarting anything:
+Use `nutrition-api-refresh-off.service` for OFF. A successful oneshot finishes
+inactive with `Result=success`; it should not stay running. Confirm the new
+USDA dataset through `/api/v1/health`, then check the matching GitHub release
+asset. Keep a rollback copy before a manual update. `--dry-run` still performs
+builds and downloads; it skips only publishing and restarting.
 
-```bash
-cd /opt/nutrition_api && .venv/bin/python3 scripts/refresh_mirrors.py --dry-run
-```
+The original `nutrition-api-refresh.service` and `.timer` files remain for
+rollback compatibility. Do not enable that timer alongside the new jobs.
 
-Refresh just one mirror, or rebuild/publish without ever restarting the
-service:
-
-```bash
-.venv/bin/python3 scripts/refresh_mirrors.py --off-only
-.venv/bin/python3 scripts/refresh_mirrors.py --fdc-only
-.venv/bin/python3 scripts/refresh_mirrors.py --no-restart
-```
+See [the December investigation](USDA-REFRESH-INVESTIGATION-2026-12-21.md) for
+live evidence and the repair record.
 
 ## Caddy (public front — TLS + landing page)
 
