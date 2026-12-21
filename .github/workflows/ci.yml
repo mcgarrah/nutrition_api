@@ -41,7 +41,7 @@ jobs:
         run: npm audit
 
       - name: Test static-page JavaScript (node)
-        run: node --test jstests/
+        run: node --test jstests/*.test.js
 
       - name: Verify the vendored zxing.min.js matches the audited version
         # deploy/site/app/vendor/zxing.min.js is a manually-fetched, committed
