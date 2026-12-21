@@ -74,7 +74,10 @@ See `VALIDATION.md` for measured first-pass results and remaining cloud checks.
 
 1. Merge the reviewed changes before using the spec's `main` branch. The Docker
    changes and `datasets.json` must be present in the selected source revision.
-2. Create an App Platform app from `mcgarrah/nutrition_api` using `.do/app.yaml`.
+2. Authenticate the official `doctl` CLI to the intended DigitalOcean account
+   and grant App Platform access to `mcgarrah/nutrition_api`. Validate the spec
+   with `doctl apps spec validate --schema-only .do/app.yaml`. Create the app
+   with `doctl apps create --spec .do/app.yaml`; this starts the paid service.
    Confirm one service, the $5 plan, and no automatically added paid components.
    `INCLUDE_DATASETS=1` is a build-time variable passed to Docker as an argument.
 3. Set `FDC_API_KEY` as an encrypted runtime secret in DigitalOcean. Do not put a

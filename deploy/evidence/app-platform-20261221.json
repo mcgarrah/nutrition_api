@@ -1,0 +1,656 @@
+{
+  "date": "2026-12-21",
+  "profile": "apps-s-1vcpu-0.5gb",
+  "local_test": {
+    "method": "Python 3.14 base image, current checkout, verified read-only dataset mounts",
+    "network_mode": "none",
+    "memory_limit_bytes": 536870912,
+    "memory_swap_limit_bytes": 536870912,
+    "nano_cpus": 1000000000,
+    "first": {
+      "/": {
+        "bytes": 9395,
+        "ms": 12.52
+      },
+      "/lookup": {
+        "bytes": 16824,
+        "ms": 2.36
+      },
+      "/data": {
+        "bytes": 72254,
+        "ms": 2.45
+      },
+      "/search": {
+        "bytes": 18018,
+        "ms": 2.39
+      },
+      "/status": {
+        "bytes": 12351,
+        "ms": 2.62
+      },
+      "/docs": {
+        "bytes": 1012,
+        "ms": 1.41
+      },
+      "/nav.js": {
+        "bytes": 1556,
+        "ms": 2.65
+      },
+      "/app/": {
+        "bytes": 7108,
+        "ms": 3.33
+      },
+      "/app/manifest.json": {
+        "bytes": 631,
+        "ms": 2.32
+      },
+      "/app/sw.js": {
+        "bytes": 3724,
+        "ms": 2.1
+      },
+      "/app/app.js": {
+        "bytes": 15258,
+        "ms": 2.01
+      },
+      "/app/vendor/zxing.min.js": {
+        "bytes": 362688,
+        "ms": 3.15
+      },
+      "/app/icons/icon-192.png": {
+        "bytes": 706,
+        "ms": 2.16
+      },
+      "/openapi.json": {
+        "bytes": 47744,
+        "ms": 140.72
+      },
+      "/api/v1/lookup/00010000900002?sources=fdc": {
+        "ms": 509.93,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001163956?sources=fdc": {
+        "ms": 2.05,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001210209?sources=fdc": {
+        "ms": 1.95,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010000000016?sources=off": {
+        "ms": 2.6,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001020?sources=off": {
+        "ms": 1.76,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001099?sources=off": {
+        "ms": 1.45,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/search?q=milk&limit=5": {
+        "ms": 1121.37,
+        "bytes": 875
+      },
+      "/api/v1/data/stores": {
+        "ms": 1119.65,
+        "bytes": 1790
+      },
+      "/api/v1/data/fdc/schema": {
+        "ms": 1119.56,
+        "bytes": 4346
+      },
+      "/healthz": {
+        "ms": 1119.66,
+        "bytes": 15
+      },
+      "/api/v1/health": {
+        "ms": 48.05,
+        "status": "degraded",
+        "fdc": {
+          "status": "ok",
+          "dataset": "FoodData_Central_branded_food_csv_2026-10-29",
+          "barcodes": 443283,
+          "rows_read": 2010212,
+          "excluded": 8,
+          "deduped": 1566921,
+          "source_modified": "2026-11-19T14:27:05+00:00",
+          "imported_at": "2026-12-21T18:40:29+00:00",
+          "size_mb": 391.7
+        },
+        "off": {
+          "status": "ok",
+          "dataset": "off-2026-10-18",
+          "products": 2241619,
+          "rows_read": 4532767,
+          "excluded": 2291148,
+          "deduped": 0,
+          "source_modified": "2026-10-18T12:23:15+00:00",
+          "imported_at": "2026-10-19T00:48:05+00:00",
+          "size_mb": 1359.8
+        },
+        "gpc": {
+          "status": "ok",
+          "segments": 1,
+          "counts": {
+            "segments": 1,
+            "families": 27,
+            "classes": 135,
+            "bricks": 879,
+            "attribute_types": 383,
+            "attribute_values": 6702
+          },
+          "scope": "Food/Beverage (1 of 44 GS1 segments)",
+          "size_mb": 1.85,
+          "version": "20251127",
+          "xml_date": "27/11/2025",
+          "import_timestamp": "2026-12-21T19:54:33.927608+00:00"
+        }
+      },
+      "cgroup_memory_peak_bytes": 86163456
+    },
+    "restart": {
+      "/": {
+        "bytes": 9395,
+        "ms": 5.47
+      },
+      "/lookup": {
+        "bytes": 16824,
+        "ms": 2.83
+      },
+      "/data": {
+        "bytes": 72254,
+        "ms": 2.48
+      },
+      "/search": {
+        "bytes": 18018,
+        "ms": 1.96
+      },
+      "/status": {
+        "bytes": 12351,
+        "ms": 1.92
+      },
+      "/docs": {
+        "bytes": 1012,
+        "ms": 1.24
+      },
+      "/nav.js": {
+        "bytes": 1556,
+        "ms": 1.87
+      },
+      "/app/": {
+        "bytes": 7108,
+        "ms": 2.47
+      },
+      "/app/manifest.json": {
+        "bytes": 631,
+        "ms": 1.95
+      },
+      "/app/sw.js": {
+        "bytes": 3724,
+        "ms": 1.99
+      },
+      "/app/app.js": {
+        "bytes": 15258,
+        "ms": 2.18
+      },
+      "/app/vendor/zxing.min.js": {
+        "bytes": 362688,
+        "ms": 3.48
+      },
+      "/app/icons/icon-192.png": {
+        "bytes": 706,
+        "ms": 2.42
+      },
+      "/openapi.json": {
+        "bytes": 47744,
+        "ms": 124.26
+      },
+      "/api/v1/lookup/00010000900002?sources=fdc": {
+        "ms": 4.35,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001163956?sources=fdc": {
+        "ms": 1.91,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001210209?sources=fdc": {
+        "ms": 1.94,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010000000016?sources=off": {
+        "ms": 2.33,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001020?sources=off": {
+        "ms": 1.35,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001099?sources=off": {
+        "ms": 1.29,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/search?q=milk&limit=5": {
+        "ms": 1121.01,
+        "bytes": 875
+      },
+      "/api/v1/data/stores": {
+        "ms": 1119.15,
+        "bytes": 1790
+      },
+      "/api/v1/data/fdc/schema": {
+        "ms": 1119.3,
+        "bytes": 4346
+      },
+      "/healthz": {
+        "ms": 1119.36,
+        "bytes": 15
+      },
+      "/api/v1/health": {
+        "ms": 33.84,
+        "status": "degraded",
+        "fdc": {
+          "status": "ok",
+          "dataset": "FoodData_Central_branded_food_csv_2026-10-29",
+          "barcodes": 443283,
+          "rows_read": 2010212,
+          "excluded": 8,
+          "deduped": 1566921,
+          "source_modified": "2026-11-19T14:27:05+00:00",
+          "imported_at": "2026-12-21T18:40:29+00:00",
+          "size_mb": 391.7
+        },
+        "off": {
+          "status": "ok",
+          "dataset": "off-2026-10-18",
+          "products": 2241619,
+          "rows_read": 4532767,
+          "excluded": 2291148,
+          "deduped": 0,
+          "source_modified": "2026-10-18T12:23:15+00:00",
+          "imported_at": "2026-10-19T00:48:05+00:00",
+          "size_mb": 1359.8
+        },
+        "gpc": {
+          "status": "ok",
+          "segments": 1,
+          "counts": {
+            "segments": 1,
+            "families": 27,
+            "classes": 135,
+            "bricks": 879,
+            "attribute_types": 383,
+            "attribute_values": 6702
+          },
+          "scope": "Food/Beverage (1 of 44 GS1 segments)",
+          "size_mb": 1.85,
+          "version": "20251127",
+          "xml_date": "27/11/2025",
+          "import_timestamp": "2026-12-21T19:54:33.927608+00:00"
+        }
+      },
+      "cgroup_memory_peak_bytes": 72597504
+    },
+    "oom_killed": false,
+    "running_after_test": true
+  },
+  "ci_full_image_run": "https://github.com/mcgarrah/nutrition_api/actions/runs/50888482639",
+  "digitalocean_spec_validation": {
+    "cli_version": "2.20.0",
+    "command": "doctl apps spec validate --schema-only .do/app.yaml",
+    "exit_code": 0,
+    "server_proposal_validated": false
+  },
+  "ci_full_image": {
+    "conclusion": "success",
+    "tested_commit": "0144e8d3d768a438d27c588ce14cc8c76ee306ea",
+    "duration_seconds": 336,
+    "image_size_below_bytes": 3758096384,
+    "first": {
+      "/": {
+        "bytes": 9395,
+        "ms": 8.35
+      },
+      "/lookup": {
+        "bytes": 16824,
+        "ms": 2.1
+      },
+      "/data": {
+        "bytes": 72254,
+        "ms": 2.26
+      },
+      "/search": {
+        "bytes": 18018,
+        "ms": 1.86
+      },
+      "/status": {
+        "bytes": 12351,
+        "ms": 2.01
+      },
+      "/docs": {
+        "bytes": 1012,
+        "ms": 1.01
+      },
+      "/nav.js": {
+        "bytes": 1556,
+        "ms": 1.67
+      },
+      "/app/": {
+        "bytes": 7108,
+        "ms": 2.42
+      },
+      "/app/manifest.json": {
+        "bytes": 631,
+        "ms": 2.04
+      },
+      "/app/sw.js": {
+        "bytes": 3724,
+        "ms": 1.93
+      },
+      "/app/app.js": {
+        "bytes": 15258,
+        "ms": 1.91
+      },
+      "/app/vendor/zxing.min.js": {
+        "bytes": 362688,
+        "ms": 3.3
+      },
+      "/app/icons/icon-192.png": {
+        "bytes": 706,
+        "ms": 2.07
+      },
+      "/openapi.json": {
+        "bytes": 47744,
+        "ms": 97.11
+      },
+      "/api/v1/lookup/00010000900002?sources=fdc": {
+        "ms": 6.59,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001163956?sources=fdc": {
+        "ms": 1.79,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001210209?sources=fdc": {
+        "ms": 1.48,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010000000016?sources=off": {
+        "ms": 2.17,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001020?sources=off": {
+        "ms": 1.4,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001099?sources=off": {
+        "ms": 1.46,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/search?q=milk&limit=5": {
+        "ms": 1058.64,
+        "bytes": 875
+      },
+      "/api/v1/data/stores": {
+        "ms": 1056.19,
+        "bytes": 1790
+      },
+      "/api/v1/data/fdc/schema": {
+        "ms": 1056.91,
+        "bytes": 4346
+      },
+      "/healthz": {
+        "ms": 1056.82,
+        "bytes": 15
+      },
+      "/api/v1/health": {
+        "ms": 37.65,
+        "status": "degraded",
+        "fdc": {
+          "status": "ok",
+          "dataset": "FoodData_Central_branded_food_csv_2026-10-29",
+          "barcodes": 443283,
+          "rows_read": 2010212,
+          "excluded": 8,
+          "deduped": 1566921,
+          "source_modified": "2026-11-19T14:27:05+00:00",
+          "imported_at": "2026-12-21T18:40:29+00:00",
+          "size_mb": 391.7
+        },
+        "off": {
+          "status": "ok",
+          "dataset": "off-2026-10-18",
+          "products": 2241619,
+          "rows_read": 4532767,
+          "excluded": 2291148,
+          "deduped": 0,
+          "source_modified": "2026-10-18T12:23:15+00:00",
+          "imported_at": "2026-10-19T00:48:05+00:00",
+          "size_mb": 1359.8
+        },
+        "gpc": {
+          "status": "ok",
+          "segments": 1,
+          "counts": {
+            "segments": 1,
+            "families": 27,
+            "classes": 135,
+            "bricks": 879,
+            "attribute_types": 383,
+            "attribute_values": 6702
+          },
+          "scope": "Food/Beverage (1 of 44 GS1 segments)",
+          "size_mb": 1.85,
+          "version": "20251127",
+          "xml_date": "27/11/2025",
+          "import_timestamp": "2026-12-21T20:10:42.880930+00:00"
+        }
+      },
+      "cgroup_memory_peak_bytes": 87867392
+    },
+    "restart": {
+      "/": {
+        "bytes": 9395,
+        "ms": 4.75
+      },
+      "/lookup": {
+        "bytes": 16824,
+        "ms": 2.02
+      },
+      "/data": {
+        "bytes": 72254,
+        "ms": 2.26
+      },
+      "/search": {
+        "bytes": 18018,
+        "ms": 2.0
+      },
+      "/status": {
+        "bytes": 12351,
+        "ms": 1.96
+      },
+      "/docs": {
+        "bytes": 1012,
+        "ms": 1.0
+      },
+      "/nav.js": {
+        "bytes": 1556,
+        "ms": 1.53
+      },
+      "/app/": {
+        "bytes": 7108,
+        "ms": 2.37
+      },
+      "/app/manifest.json": {
+        "bytes": 631,
+        "ms": 1.94
+      },
+      "/app/sw.js": {
+        "bytes": 3724,
+        "ms": 1.86
+      },
+      "/app/app.js": {
+        "bytes": 15258,
+        "ms": 1.96
+      },
+      "/app/vendor/zxing.min.js": {
+        "bytes": 362688,
+        "ms": 3.14
+      },
+      "/app/icons/icon-192.png": {
+        "bytes": 706,
+        "ms": 1.85
+      },
+      "/openapi.json": {
+        "bytes": 47744,
+        "ms": 94.14
+      },
+      "/api/v1/lookup/00010000900002?sources=fdc": {
+        "ms": 3.93,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001163956?sources=fdc": {
+        "ms": 1.7,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010001210209?sources=fdc": {
+        "ms": 1.4,
+        "sources": [
+          "USDA_FDC",
+          "GS1_GPC"
+        ]
+      },
+      "/api/v1/lookup/00010000000016?sources=off": {
+        "ms": 2.0,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001020?sources=off": {
+        "ms": 1.4,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/lookup/00010000001099?sources=off": {
+        "ms": 1.37,
+        "sources": [
+          "OpenFoodFacts"
+        ]
+      },
+      "/api/v1/search?q=milk&limit=5": {
+        "ms": 1065.57,
+        "bytes": 875
+      },
+      "/api/v1/data/stores": {
+        "ms": 1063.09,
+        "bytes": 1790
+      },
+      "/api/v1/data/fdc/schema": {
+        "ms": 1063.75,
+        "bytes": 4346
+      },
+      "/healthz": {
+        "ms": 1064.05,
+        "bytes": 15
+      },
+      "/api/v1/health": {
+        "ms": 28.79,
+        "status": "degraded",
+        "fdc": {
+          "status": "ok",
+          "dataset": "FoodData_Central_branded_food_csv_2026-10-29",
+          "barcodes": 443283,
+          "rows_read": 2010212,
+          "excluded": 8,
+          "deduped": 1566921,
+          "source_modified": "2026-11-19T14:27:05+00:00",
+          "imported_at": "2026-12-21T18:40:29+00:00",
+          "size_mb": 391.7
+        },
+        "off": {
+          "status": "ok",
+          "dataset": "off-2026-10-18",
+          "products": 2241619,
+          "rows_read": 4532767,
+          "excluded": 2291148,
+          "deduped": 0,
+          "source_modified": "2026-10-18T12:23:15+00:00",
+          "imported_at": "2026-10-19T00:48:05+00:00",
+          "size_mb": 1359.8
+        },
+        "gpc": {
+          "status": "ok",
+          "segments": 1,
+          "counts": {
+            "segments": 1,
+            "families": 27,
+            "classes": 135,
+            "bricks": 879,
+            "attribute_types": 383,
+            "attribute_values": 6702
+          },
+          "scope": "Food/Beverage (1 of 44 GS1 segments)",
+          "size_mb": 1.85,
+          "version": "20251127",
+          "xml_date": "27/11/2025",
+          "import_timestamp": "2026-12-21T20:10:42.880930+00:00"
+        }
+      },
+      "cgroup_memory_peak_bytes": 73121792
+    },
+    "oom_killed": false,
+    "running_after_test": true
+  }
+}
