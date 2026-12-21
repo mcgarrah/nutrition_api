@@ -9,11 +9,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: pip
 
       - name: Install dependencies
@@ -29,9 +29,9 @@ jobs:
       - name: Test (pytest)
         run: pytest app/tests/ -v
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
 
       - name: Install npm dependencies
@@ -41,7 +41,7 @@ jobs:
         run: npm audit
 
       - name: Test static-page JavaScript (node)
-        run: node --test jstests/
+        run: node --test jstests/*.test.js
 
       - name: Verify the vendored zxing.min.js matches the audited version
         # deploy/site/app/vendor/zxing.min.js is a manually-fetched, committed
@@ -59,7 +59,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build Docker image
         run: |
